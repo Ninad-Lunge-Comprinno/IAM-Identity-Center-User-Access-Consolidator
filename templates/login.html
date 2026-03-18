@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCHUS - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Courier Prime', monospace;
+            background: #0a0a0a;
+            color: #c0c0c0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .terminal {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #000;
+            border: 3px solid #4a9eff;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(74, 158, 255, 0.3), inset 0 0 50px rgba(74, 158, 255, 0.05);
+            padding: 40px;
+        }
+        
+        .terminal-header {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #c0c0c0;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            line-height: 1.2;
+        }
+        
+        .ascii-art {
+            color: #4a9eff;
+            text-shadow: 0 0 5px rgba(74, 158, 255, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #ff6b6b;
+            font-size: 16px;
+            margin-top: 10px;
+            text-shadow: 0 0 5px rgba(255, 107, 107, 0.5);
+        }
+        
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+        }
+        
+        .login-form {
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .prompt { color: #4a9eff; margin-bottom: 10px; }
+        .prompt::before { content: "> "; color: #ff6b6b; }
+        
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-label {
+            color: #4a9eff;
+            min-width: 200px;
+            font-size: 14px;
+        }
+        
+        input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #4a9eff;
+            color: #c0c0c0;
+            padding: 8px 12px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 14px;
+        }
+        
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(74, 158, 255, 0.5);
+        }
+        
+        button {
+            background: #1a2a3a;
+            color: #4a9eff;
+            border: 2px solid #4a9eff;
+            padding: 10px 30px;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            cursor: pointer;
+            margin-top: 15px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #4a9eff;
+            color: #000;
+            box-shadow: 0 0 15px rgba(74, 158, 255, 0.8);
+        }
+        
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            color: #4a9eff;
+            margin: 20px 0;
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+        }
+        
+        .error {
+            color: #ff6b6b;
+            margin: 20px 0;
+            padding: 10px;
+            border: 1px solid #ff6b6b;
+            background: #2a1a1a;
+        }
+        
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent 50%, rgba(74, 158, 255, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <div class="terminal">
+        <div class="terminal-header">
+            <pre class="ascii-art">
+                 █████╗ ██╗   ██╗████████╗██╗  ██╗██████╗ ██████╗ ██╗██████╗  ██████╗ ███████╗
+                ██╔══██╗██║   ██║╚══██╔══╝██║  ██║██╔══██╗██╔══██╗██║██╔══██╗██╔════╝ ██╔════╝
+                ███████║██║   ██║   ██║   ███████║██████╔╝██████╔╝██║██║  ██║██║  ███╗█████╗  
+                ██╔══██║██║   ██║   ██║   ██╔══██║██╔══██╗██╔══██╗██║██║  ██║██║   ██║██╔══╝  
+                ██║  ██║╚██████╔╝   ██║   ██║  ██║██████╔╝██║  ██║██║██████╔╝╚██████╔╝███████╗
+                ╚═╝  ╚═╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝╚═════╝  ╚═════╝ ╚══════╝
+            </pre>
+        <div class="subtitle">AWS IAM Identity Center Access Consolidator</div>
+    </div>
+        
+        <div class="login-container">
+            <div class="login-form">
+                <div class="prompt">INITIALIZING AWS CONNECTION<span class="blink">_</span></div>
+                
+                <div class="input-group">
+                    <span class="input-label">AWS_REGION:</span>
+                    <input type="text" id="region" placeholder="us-east-1" value="us-east-1">
+                </div>
+                
+                <div class="input-group">
+                    <span class="input-label">ACCESS_KEY_ID:</span>
+                    <input type="text" id="accessKey" placeholder="[OPTIONAL - USE DEFAULT CREDS]">
+                </div>
+                
+                <div class="input-group">
+                    <span class="input-label">SECRET_ACCESS_KEY:</span>
+                    <input type="password" id="secretKey" placeholder="[OPTIONAL]">
+                </div>
+                
+                <div class="input-group">
+                    <span class="input-label">SESSION_TOKEN:</span>
+                    <input type="password" id="sessionToken" placeholder="[OPTIONAL - FOR SSO]">
+                </div>
+                
+                <button onclick="fetchData()" id="fetchBtn">[ CONNECT & RETRIEVE DATA ]</button>
+                
+                <div class="loading" id="loading" style="display: none;">
+                    CONNECTING TO AWS...<br>
+                    QUERYING IAM IDENTITY CENTER...<br>
+                    RETRIEVING USER DATA<span class="blink">...</span>
+                </div>
+                
+                <div class="error" id="error" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData() {
+            const region = document.getElementById('region').value;
+            const accessKey = document.getElementById('accessKey').value;
+            const secretKey = document.getElementById('secretKey').value;
+            const sessionToken = document.getElementById('sessionToken').value;
+
+            if (!region) {
+                alert('ERROR: AWS_REGION REQUIRED');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('fetchBtn').disabled = true;
+
+            try {
+                const response = await fetch('/fetch-data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ region, accessKey, secretKey, sessionToken })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.href = '/results';
+                } else {
+                    document.getElementById('error').textContent = 'ERROR: ' + result.error;
+                    document.getElementById('error').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('error').textContent = 'ERROR: ' + error.message;
+                document.getElementById('error').style.display = 'block';
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('fetchBtn').disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

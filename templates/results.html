@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCHUS - Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Courier Prime', monospace;
+            background: #0a0a0a;
+            color: #c0c0c0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .terminal {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #000;
+            border: 3px solid #4a9eff;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(74, 158, 255, 0.3), inset 0 0 50px rgba(74, 158, 255, 0.05);
+            padding: 40px;
+        }
+        
+        .terminal-header {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #c0c0c0;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            line-height: 1.2;
+        }
+        
+        .ascii-art {
+            color: #4a9eff;
+            text-shadow: 0 0 5px rgba(74, 158, 255, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #ff6b6b;
+            font-size: 16px;
+            margin-top: 10px;
+            text-shadow: 0 0 5px rgba(255, 107, 107, 0.5);
+        }
+        
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        
+        .prompt { color: #4a9eff; margin-bottom: 10px; }
+        .prompt::before { content: "> "; color: #ff6b6b; }
+        
+        button {
+            background: #1a2a3a;
+            color: #4a9eff;
+            border: 2px solid #4a9eff;
+            padding: 10px 30px;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        button:hover {
+            background: #4a9eff;
+            color: #000;
+            box-shadow: 0 0 15px rgba(74, 158, 255, 0.8);
+        }
+        
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .user-card {
+            border: 1px solid #4a9eff;
+            margin: 15px 0;
+            padding: 15px;
+            background: #1a1a1a;
+        }
+        
+        .user-header {
+            font-family: 'Courier Prime', monospace;
+            font-size: 16px;
+            color: #4a9eff;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #4a9eff;
+            padding-bottom: 5px;
+        }
+        
+        .access-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+        
+        .access-table th {
+            background: #1a2a3a;
+            color: #4a9eff;
+            padding: 8px;
+            text-align: left;
+            border: 1px solid #4a9eff;
+            font-weight: bold;
+        }
+        
+        .access-table th:nth-child(1) { width: 10%; }
+        .access-table th:nth-child(2) { width: 15%; }
+        .access-table th:nth-child(3) { width: 20%; }
+        .access-table th:nth-child(4) { width: 18%; }
+        .access-table th:nth-child(5) { width: 25%; }
+        .access-table th:nth-child(6) { width: 12%; }
+        
+        .access-table td {
+            padding: 8px;
+            border: 1px solid #2a3a4a;
+            color: #c0c0c0;
+            word-wrap: break-word;
+            vertical-align: middle;
+        }
+        
+        .access-table tr:hover {
+            background: #1a2530;
+        }
+        
+        .access-type {
+            color: #4a9eff;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        
+        .group-name {
+            color: #ff6b6b;
+        }
+        
+        .account-cell {
+            color: #d0d0d0;
+        }
+        
+        .account-id-small {
+            color: #707070;
+            font-size: 12px;
+            display: block;
+        }
+        
+        .policies-cell {
+            color: #c0c0c0;
+            font-size: 12px;
+        }
+        
+        .no-access {
+            color: #606060;
+            font-style: italic;
+        }
+        
+        .export-btn {
+            background: #1a2a3a;
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            margin-right: 10px;
+        }
+        
+        .export-btn:hover {
+            background: #ff6b6b;
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.8);
+        }
+        
+        .back-btn {
+            background: #1a2a3a;
+            border-color: #4a9eff;
+            color: #4a9eff;
+        }
+        
+        .back-btn:hover {
+            background: #4a9eff;
+            color: #000;
+            box-shadow: 0 0 15px rgba(74, 158, 255, 0.8);
+        }
+        
+        .button-group {
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .button-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-container {
+            flex: 1;
+            max-width: 400px;
+        }
+        
+        .search-input {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #4a9eff;
+            color: #c0c0c0;
+            padding: 10px 15px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 14px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(74, 158, 255, 0.5);
+        }
+        
+        .search-input::placeholder {
+            color: #606060;
+        }
+        
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent 50%, rgba(74, 158, 255, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <div class="terminal">
+        <div class="terminal-header">
+            <pre class="ascii-art">
+                 █████╗ ██╗   ██╗████████╗██╗  ██╗██████╗ ██████╗ ██╗██████╗  ██████╗ ███████╗
+                ██╔══██╗██║   ██║╚══██╔══╝██║  ██║██╔══██╗██╔══██╗██║██╔══██╗██╔════╝ ██╔════╝
+                ███████║██║   ██║   ██║   ███████║██████╔╝██████╔╝██║██║  ██║██║  ███╗█████╗  
+                ██╔══██║██║   ██║   ██║   ██╔══██║██╔══██╗██╔══██╗██║██║  ██║██║   ██║██╔══╝  
+                ██║  ██║╚██████╔╝   ██║   ██║  ██║██████╔╝██║  ██║██║██████╔╝╚██████╔╝███████╗
+                ╚═╝  ╚═╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝╚═════╝  ╚═════╝ ╚══════╝
+            </pre>
+        <div class="subtitle">AWS IAM Identity Center Access Consolidator</div>
+    </div>
+        
+        <div class="prompt">DATA RETRIEVAL COMPLETE<span class="blink">_</span></div>
+        
+        <div class="button-group">
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search users by username..." onkeyup="filterUsers()">
+            </div>
+            <div class="button-container">
+                <button onclick="exportCSV()" class="export-btn">[ EXPORT TO CSV ]</button>
+                <button onclick="goBack()" class="back-btn">[ BACK TO LOGIN ]</button>
+            </div>
+        </div>
+        
+        <div id="resultsContainer"></div>
+    </div>
+
+    <script>
+        let userData = [];
+
+        async function loadData() {
+            try {
+                const response = await fetch('/get-data');
+                const result = await response.json();
+                
+                if (result.success) {
+                    userData = result.data;
+                    displayData(result.data);
+                } else {
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                window.location.href = '/';
+            }
+        }
+
+        function displayData(data) {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+
+            data.forEach(user => {
+                const card = document.createElement('div');
+                card.className = 'user-card';
+                card.setAttribute('data-username', user.username.toLowerCase());
+                
+                let html = `<div class="user-header">┌─ USER: ${user.username}</div>`;
+                
+                const hasGroupAccess = Object.keys(user.group_access).length > 0;
+                const hasDirectAccess = Object.keys(user.direct_access).length > 0;
+                
+                if (!hasGroupAccess && !hasDirectAccess) {
+                    html += `<div class="no-access">NO ACCESS ASSIGNED</div>`;
+                } else {
+                    html += `<table class="access-table">
+                        <thead>
+                            <tr>
+                                <th>Access Type</th>
+                                <th>Group</th>
+                                <th>Account</th>
+                                <th>Permission Set</th>
+                                <th>Managed Policies</th>
+                                <th>Inline Policy</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+                    
+                    for (const [groupName, accounts] of Object.entries(user.group_access)) {
+                        let totalRows = 0;
+                        for (const [accountId, details] of Object.entries(accounts)) {
+                            totalRows += details.permissions.length;
+                        }
+                        
+                        let firstRow = true;
+                        for (const [accountId, details] of Object.entries(accounts)) {
+                            details.permissions.forEach((perm, idx) => {
+                                html += `<tr>`;
+                                if (firstRow) {
+                                    html += `<td class="access-type" rowspan="${totalRows}">Group</td>`;
+                                    html += `<td class="group-name" rowspan="${totalRows}">${groupName}</td>`;
+                                    firstRow = false;
+                                }
+                                html += `<td class="account-cell">
+                                    ${details.account_name}
+                                    <span class="account-id-small">${accountId}</span>
+                                </td>
+                                <td>${perm.permission_set}</td>
+                                <td class="policies-cell">${perm.policies.length > 0 ? perm.policies.join(', ') : '-'}</td>
+                                <td>${perm.inline ? 'Yes' : 'No'}</td>
+                                </tr>`;
+                            });
+                        }
+                    }
+                    
+                    for (const [accountId, details] of Object.entries(user.direct_access)) {
+                        details.permissions.forEach((perm, idx) => {
+                            html += `<tr>
+                                <td class="access-type">Direct</td>
+                                <td>-</td>
+                                <td class="account-cell">
+                                    ${details.account_name}
+                                    <span class="account-id-small">${accountId}</span>
+                                </td>
+                                <td>${perm.permission_set}</td>
+                                <td class="policies-cell">${perm.policies.length > 0 ? perm.policies.join(', ') : '-'}</td>
+                                <td>${perm.inline ? 'Yes' : 'No'}</td>
+                            </tr>`;
+                        });
+                    }
+                    
+                    html += `</tbody></table>`;
+                }
+                
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+        }
+
+        async function exportCSV() {
+            try {
+                const response = await fetch('/export-csv', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: userData })
+                });
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `iam_users_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (error) {
+                alert('ERROR EXPORTING CSV: ' + error.message);
+            }
+        }
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.user-card');
+            
+            cards.forEach(card => {
+                const username = card.getAttribute('data-username');
+                if (username.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        async function goBack() {
+            await fetch('/clear-session', { method: 'POST' });
+            window.location.href = '/';
+        }
+
+        window.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>
